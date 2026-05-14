@@ -1,0 +1,27 @@
+workflows:
+  build-fee-approval-apk:
+    name: Build Fee Approval APK
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      java: 17
+      groups: []
+    scripts:
+      - name: Show project files
+        script: |
+          pwd
+          ls -la
+          ls -la app
+      - name: Build debug APK
+        script: |
+          gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Prepare APK artifact
+        script: |
+          mkdir -p build-output
+          APK_PATH=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          echo "APK found: $APK_PATH"
+          test -f "$APK_PATH"
+          cp "$APK_PATH" build-output/FeeApproval.apk
+    artifacts:
+      - build-output/FeeApproval.apk
+      - app/build/outputs/apk/debug/*.apk
